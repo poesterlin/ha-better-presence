@@ -1,0 +1,12 @@
+{
+  "domain": "better_presence",
+  "name": "Better Presence",
+  "codeowners": ["@poesterlin"],
+  "config_flow": true,
+  "documentation": "https://github.com/poesterlin/ha-better-presence",
+  "integration_type": "helper",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/poesterlin/ha-better-presence/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

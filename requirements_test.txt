@@ -1,0 +1,3 @@
+# Test dependencies. The plugin pins the Home Assistant version it tests
+# against, so keep this in sync with the HA release you develop on.
+pytest-homeassistant-custom-component==0.13.375

@@ -1,0 +1,212 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Better Presence",
+        "description": "Combine fast entry triggers (such as IR/PIR motion) with stationary keep-alive sensors (such as mmWave radar) into one presence sensor with confidence scoring. Fine-tune roles, weights and BLE/numeric matching later in Configure.",
+        "data": {
+          "name": "Name",
+          "trigger_sources": "Trigger & keep-alive sources",
+          "hold_sources": "Keep-alive only sources",
+          "on_delay": "On delay",
+          "hold_time": "Hold time"
+        },
+        "data_description": {
+          "name": "Name of this room or zone sensor, for example \"Living Room\". You can create one entry per room.",
+          "trigger_sources": "Fast, reliable sensors that turn presence on and keep it active (for example IR/PIR motion sensors or person trackers).",
+          "hold_sources": "Sensors that keep presence on once triggered without false-triggering from an empty room (for example mmWave radar, chair sensors or a TV).",
+          "on_delay": "Seconds a trigger must stay active before presence turns on. 0 reacts immediately.",
+          "hold_time": "Seconds presence stays on after the last sustaining source clears. Also bridges handoff between a brief IR pulse and mmWave lock-on."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Better Presence",
+        "description": "Update timings and optional confidence thresholds. To add, edit or remove individual sources, open Configure.",
+        "data": {
+          "on_delay": "On delay",
+          "hold_time": "Hold time",
+          "confidence_trigger_threshold": "Confidence trigger threshold",
+          "confidence_hold_threshold": "Confidence hold threshold"
+        },
+        "data_description": {
+          "on_delay": "Seconds a trigger must stay active before presence turns on. 0 reacts immediately.",
+          "hold_time": "Seconds presence stays on after the last sustaining source clears.",
+          "confidence_trigger_threshold": "Optional (0 = disabled). Also trigger presence when combined confidence reaches this percentage (for example mmWave + BLE beacon together).",
+          "confidence_hold_threshold": "Optional (0 = disabled). Keep presence active while combined confidence stays at or above this percentage."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "A Better Presence sensor with this name is already configured.",
+      "reconfigure_successful": "Better Presence was updated."
+    },
+    "error": {
+      "no_sources": "Select at least one presence source.",
+      "duplicate_source": "Each entity can only be added once per presence sensor.",
+      "hold_above_trigger": "Confidence hold threshold cannot be higher than the trigger threshold."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Better Presence",
+        "description": "Manage individual presence sources, their roles and confidence weights, or adjust timings and confidence thresholds.",
+        "menu_options": {
+          "add_source": "Add presence source",
+          "edit_source": "Edit presence source",
+          "remove_source": "Remove presence source",
+          "settings": "Timings & confidence thresholds"
+        }
+      },
+      "add_source": {
+        "title": "Add presence source",
+        "description": "Add a sensor, tracker or media player with a role and confidence weight.",
+        "data": {
+          "entity_id": "Entity",
+          "role": "Role",
+          "weight": "Confidence weight",
+          "name": "Display name (optional)"
+        },
+        "data_description": {
+          "entity_id": "Entity that observes presence (binary_sensor, sensor, device_tracker, person, input_boolean, media_player, switch or light).",
+          "role": "Determines whether this source can trigger presence from absent, keep it active once present, or only contribute confidence.",
+          "weight": "Maximum confidence contribution (0-100%) when this source is at full signal strength. Combined across active sources using Noisy-OR.",
+          "name": "Leave blank to use the entity's friendly name."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced matching (BLE, numeric, inverted)",
+            "description": "Optional matching for BLE area/distance/RSSI sensors, target counters or inverted binary sensors.",
+            "data": {
+              "invert": "Invert state",
+              "active_states": "Active states (comma-separated)",
+              "numeric_direction": "Numeric comparison",
+              "numeric_threshold": "Numeric threshold",
+              "numeric_peak": "Full-confidence value (optional)"
+            },
+            "data_description": {
+              "invert": "Treat inactive states as present and active states as absent (unavailable/unknown never count as present).",
+              "active_states": "Exact states that count as present, for example \"Living Room\" for a Bermuda/ESPresense area sensor or \"open\" for a door contact.",
+              "numeric_direction": "Choose \"below\" for BLE distance in meters (closer = smaller) or \"above\" for RSSI, target count or power.",
+              "numeric_threshold": "Value at which this numeric sensor becomes active (for example 4.0 m for BLE distance or -75 dBm for RSSI).",
+              "numeric_peak": "Optional value where signal strength reaches 100% of this source's weight (for example 1.0 m for BLE distance or -55 dBm for RSSI), scaling smoothly from the threshold."
+            }
+          }
+        }
+      },
+      "edit_source": {
+        "title": "Edit presence source",
+        "description": "Select a configured source to change its role, confidence weight or matching rules.",
+        "data": {
+          "id": "Source"
+        }
+      },
+      "edit_source_detail": {
+        "title": "Edit source details",
+        "description": "Update this source's role, confidence weight or advanced matching.",
+        "data": {
+          "entity_id": "Entity",
+          "role": "Role",
+          "weight": "Confidence weight",
+          "name": "Display name (optional)"
+        },
+        "data_description": {
+          "entity_id": "Entity that observes presence.",
+          "role": "Determines whether this source can trigger presence from absent, keep it active once present, or only contribute confidence.",
+          "weight": "Maximum confidence contribution (0-100%) when this source is at full signal strength.",
+          "name": "Leave blank to use the entity's friendly name."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced matching (BLE, numeric, inverted)",
+            "description": "Optional matching for BLE area/distance/RSSI sensors, target counters or inverted binary sensors.",
+            "data": {
+              "invert": "Invert state",
+              "active_states": "Active states (comma-separated)",
+              "numeric_direction": "Numeric comparison",
+              "numeric_threshold": "Numeric threshold",
+              "numeric_peak": "Full-confidence value (optional)"
+            },
+            "data_description": {
+              "invert": "Treat inactive states as present and active states as absent.",
+              "active_states": "Exact states that count as present, for example \"Living Room\" for a Bermuda/ESPresense area sensor.",
+              "numeric_direction": "Choose \"below\" for BLE distance in meters or \"above\" for RSSI, target count or power.",
+              "numeric_threshold": "Value at which this numeric sensor becomes active.",
+              "numeric_peak": "Optional value where signal strength reaches 100% of this source's weight, scaling smoothly from the threshold."
+            }
+          }
+        }
+      },
+      "remove_source": {
+        "title": "Remove presence sources",
+        "description": "Select one or more sources to remove. At least one source must remain.",
+        "data": {
+          "sources": "Sources to remove"
+        }
+      },
+      "settings": {
+        "title": "Timings & confidence thresholds",
+        "description": "Adjust debounce timings and optional confidence thresholds.",
+        "data": {
+          "on_delay": "On delay",
+          "hold_time": "Hold time",
+          "confidence_trigger_threshold": "Confidence trigger threshold",
+          "confidence_hold_threshold": "Confidence hold threshold"
+        },
+        "data_description": {
+          "on_delay": "Seconds a trigger must stay active before presence turns on. 0 reacts immediately.",
+          "hold_time": "Seconds presence stays on after the last sustaining source clears.",
+          "confidence_trigger_threshold": "Optional (0 = disabled). Also trigger presence when combined confidence reaches this percentage.",
+          "confidence_hold_threshold": "Optional (0 = disabled). Keep presence active while combined confidence stays at or above this percentage."
+        }
+      }
+    },
+    "error": {
+      "no_sources": "At least one presence source must remain configured.",
+      "duplicate_source": "That entity is already configured as a source on this presence sensor.",
+      "hold_above_trigger": "Confidence hold threshold cannot be higher than the trigger threshold.",
+      "missing_numeric_threshold": "Set a numeric threshold before specifying a full-confidence peak value.",
+      "invalid_numeric_range": "Full-confidence peak must be greater than the threshold for \"above\", or smaller than the threshold for \"below\"."
+    }
+  },
+  "selector": {
+    "source_role": {
+      "options": {
+        "trigger_and_hold": "Trigger & keep alive (e.g. IR / PIR motion)",
+        "hold": "Keep alive only (e.g. mmWave radar, TV)",
+        "trigger": "Trigger only (e.g. door contact)",
+        "confidence_only": "Confidence only (e.g. BLE beacon)"
+      }
+    },
+    "numeric_direction": {
+      "options": {
+        "above": "At or above threshold (e.g. RSSI, target count)",
+        "below": "At or below threshold (e.g. BLE distance)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "source": {
+        "name": "{name} active"
+      }
+    },
+    "sensor": {
+      "confidence": {
+        "name": "Confidence"
+      },
+      "state": {
+        "name": "State",
+        "state": {
+          "absent": "Absent",
+          "pending_on": "Confirming",
+          "present": "Present",
+          "holding": "Holding"
+        }
+      },
+      "last_seen": {
+        "name": "Last seen"
+      }
+    }
+  }
+}

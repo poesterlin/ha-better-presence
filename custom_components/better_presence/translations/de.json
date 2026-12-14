@@ -1,0 +1,212 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Better Presence",
+        "description": "Schnelle Auslöser (z. B. IR-/PIR-Bewegungsmelder) mit Halte-Sensoren für ruhige Personen (z. B. mmWave-Radar) zu einem Anwesenheitssensor mit Konfidenzwert verbinden. Rollen, Gewichte und BLE-/Zahlen-Regeln lassen sich später unter Konfigurieren anpassen.",
+        "data": {
+          "name": "Name",
+          "trigger_sources": "Auslöser- & Haltequellen",
+          "hold_sources": "Nur-Haltequellen",
+          "on_delay": "Einschaltverzögerung",
+          "hold_time": "Nachlaufzeit"
+        },
+        "data_description": {
+          "name": "Name dieses Raum- oder Zonensensors, zum Beispiel \"Wohnzimmer\". Pro Raum kann ein eigener Eintrag angelegt werden.",
+          "trigger_sources": "Schnelle, zuverlässige Sensoren, die Anwesenheit einschalten und aktiv halten (z. B. IR-/PIR-Sensoren oder Personen-Tracker).",
+          "hold_sources": "Sensoren, die eine bereits erkannte Anwesenheit aufrechterhalten, ohne einen leeren Raum fälschlich auszulösen (z. B. mmWave-Radar, Stuhlsensor oder TV).",
+          "on_delay": "Sekunden, die ein Auslöser aktiv sein muss, bevor Anwesenheit einschaltet. 0 reagiert sofort.",
+          "hold_time": "Sekunden, die die Anwesenheit nach dem letzten Halte-Sensor eingeschaltet bleibt. Überbrückt auch die Übergabe von einem kurzen IR-Impuls zu mmWave."
+        }
+      },
+      "reconfigure": {
+        "title": "Better Presence neu konfigurieren",
+        "description": "Zeiten und optionale Konfidenz-Schwellenwerte ändern. Einzelne Quellen lassen sich unter Konfigurieren hinzufügen, bearbeiten oder entfernen.",
+        "data": {
+          "on_delay": "Einschaltverzögerung",
+          "hold_time": "Nachlaufzeit",
+          "confidence_trigger_threshold": "Konfidenz-Auslöseschwelle",
+          "confidence_hold_threshold": "Konfidenz-Halteschwelle"
+        },
+        "data_description": {
+          "on_delay": "Sekunden, die ein Auslöser aktiv sein muss, bevor Anwesenheit einschaltet. 0 reagiert sofort.",
+          "hold_time": "Sekunden, die die Anwesenheit nach dem letzten Halte-Sensor eingeschaltet bleibt.",
+          "confidence_trigger_threshold": "Optional (0 = deaktiviert). Löst Anwesenheit zusätzlich aus, wenn die kombinierte Konfidenz diesen Prozentwert erreicht (z. B. mmWave + BLE-Beacon zusammen).",
+          "confidence_hold_threshold": "Optional (0 = deaktiviert). Hält Anwesenheit aktiv, solange die kombinierte Konfidenz diesen Prozentwert erreicht."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ein Better-Presence-Sensor mit diesem Namen ist bereits konfiguriert.",
+      "reconfigure_successful": "Better Presence wurde aktualisiert."
+    },
+    "error": {
+      "no_sources": "Wähle mindestens eine Anwesenheitsquelle aus.",
+      "duplicate_source": "Jede Entität kann pro Anwesenheitssensor nur einmal hinzugefügt werden.",
+      "hold_above_trigger": "Die Konfidenz-Halteschwelle darf nicht höher sein als die Auslöseschwelle."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Better Presence konfigurieren",
+        "description": "Einzelne Anwesenheitsquellen, Rollen und Konfidenzgewichte verwalten oder Zeiten und Schwellenwerte anpassen.",
+        "menu_options": {
+          "add_source": "Quelle hinzufügen",
+          "edit_source": "Quelle bearbeiten",
+          "remove_source": "Quelle entfernen",
+          "settings": "Zeiten & Konfidenz-Schwellenwerte"
+        }
+      },
+      "add_source": {
+        "title": "Anwesenheitsquelle hinzufügen",
+        "description": "Sensor, Tracker oder Media-Player mit Rolle und Konfidenzgewicht hinzufügen.",
+        "data": {
+          "entity_id": "Entität",
+          "role": "Rolle",
+          "weight": "Konfidenzgewicht",
+          "name": "Anzeigename (optional)"
+        },
+        "data_description": {
+          "entity_id": "Entität, die Anwesenheit meldet (binary_sensor, sensor, device_tracker, person, input_boolean, media_player, switch oder light).",
+          "role": "Legt fest, ob die Quelle Anwesenheit auslösen, aufrechterhalten oder nur zur Konfidenz beitragen darf.",
+          "weight": "Maximaler Konfidenzbeitrag (0–100 %) bei voller Signalstärke. Wird über alle aktiven Quellen per Noisy-OR kombiniert.",
+          "name": "Leer lassen, um den Anzeigenamen der Entität zu verwenden."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Erweiterte Auswertung (BLE, numerisch, invertiert)",
+            "description": "Optionale Regeln für BLE-Raum-/Entfernungs-/RSSI-Sensoren, Zielzähler oder invertierte Binärsensoren.",
+            "data": {
+              "invert": "Zustand invertieren",
+              "active_states": "Aktive Zustände (kommagetrennt)",
+              "numeric_direction": "Numerischer Vergleich",
+              "numeric_threshold": "Numerischer Schwellenwert",
+              "numeric_peak": "Wert für volle Konfidenz (optional)"
+            },
+            "data_description": {
+              "invert": "Inaktive Zustände als anwesend behandeln (unavailable/unknown gelten nie als anwesend).",
+              "active_states": "Exakte Zustände, die als anwesend zählen, z. B. \"Wohnzimmer\" für Bermuda/ESPresense oder \"open\" für einen Türkontakt.",
+              "numeric_direction": "\"Unter/gleich\" für BLE-Entfernung in Metern (näher = kleiner) oder \"Über/gleich\" für RSSI, Zielanzahl oder Leistung.",
+              "numeric_threshold": "Wert, ab dem der numerische Sensor aktiv wird (z. B. 4.0 m für BLE-Distanz oder -75 dBm für RSSI).",
+              "numeric_peak": "Optionaler Wert, bei dem 100 % des Konfidenzgewichts erreicht werden (z. B. 1.0 m oder -55 dBm); dazwischen wird linear skaliert."
+            }
+          }
+        }
+      },
+      "edit_source": {
+        "title": "Anwesenheitsquelle bearbeiten",
+        "description": "Konfigurierte Quelle auswählen, um Rolle, Gewicht oder Auswertung zu ändern.",
+        "data": {
+          "id": "Quelle"
+        }
+      },
+      "edit_source_detail": {
+        "title": "Quellendetails bearbeiten",
+        "description": "Rolle, Konfidenzgewicht oder erweiterte Auswertung dieser Quelle ändern.",
+        "data": {
+          "entity_id": "Entität",
+          "role": "Rolle",
+          "weight": "Konfidenzgewicht",
+          "name": "Anzeigename (optional)"
+        },
+        "data_description": {
+          "entity_id": "Entität, die Anwesenheit meldet.",
+          "role": "Legt fest, ob die Quelle Anwesenheit auslösen, aufrechterhalten oder nur zur Konfidenz beitragen darf.",
+          "weight": "Maximaler Konfidenzbeitrag (0–100 %) bei voller Signalstärke.",
+          "name": "Leer lassen, um den Anzeigenamen der Entität zu verwenden."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Erweiterte Auswertung (BLE, numerisch, invertiert)",
+            "description": "Optionale Regeln für BLE-Raum-/Entfernungs-/RSSI-Sensoren, Zielzähler oder invertierte Binärsensoren.",
+            "data": {
+              "invert": "Zustand invertieren",
+              "active_states": "Aktive Zustände (kommagetrennt)",
+              "numeric_direction": "Numerischer Vergleich",
+              "numeric_threshold": "Numerischer Schwellenwert",
+              "numeric_peak": "Wert für volle Konfidenz (optional)"
+            },
+            "data_description": {
+              "invert": "Inaktive Zustände als anwesend behandeln.",
+              "active_states": "Exakte Zustände, die als anwesend zählen, z. B. \"Wohnzimmer\" für Bermuda/ESPresense.",
+              "numeric_direction": "\"Unter/gleich\" für BLE-Entfernung in Metern oder \"Über/gleich\" für RSSI, Zielanzahl oder Leistung.",
+              "numeric_threshold": "Wert, ab dem der numerische Sensor aktiv wird.",
+              "numeric_peak": "Optionaler Wert für 100 % des Konfidenzgewichts; dazwischen wird linear skaliert."
+            }
+          }
+        }
+      },
+      "remove_source": {
+        "title": "Anwesenheitsquellen entfernen",
+        "description": "Eine oder mehrere Quellen zum Entfernen auswählen. Mindestens eine Quelle muss erhalten bleiben.",
+        "data": {
+          "sources": "Zu entfernende Quellen"
+        }
+      },
+      "settings": {
+        "title": "Zeiten & Konfidenz-Schwellenwerte",
+        "description": "Nachlauf-/Verzögerungszeiten und optionale Konfidenz-Schwellenwerte anpassen.",
+        "data": {
+          "on_delay": "Einschaltverzögerung",
+          "hold_time": "Nachlaufzeit",
+          "confidence_trigger_threshold": "Konfidenz-Auslöseschwelle",
+          "confidence_hold_threshold": "Konfidenz-Halteschwelle"
+        },
+        "data_description": {
+          "on_delay": "Sekunden, die ein Auslöser aktiv sein muss, bevor Anwesenheit einschaltet. 0 reagiert sofort.",
+          "hold_time": "Sekunden, die die Anwesenheit nach dem letzten Halte-Sensor eingeschaltet bleibt.",
+          "confidence_trigger_threshold": "Optional (0 = deaktiviert). Löst Anwesenheit zusätzlich aus, wenn die kombinierte Konfidenz diesen Prozentwert erreicht.",
+          "confidence_hold_threshold": "Optional (0 = deaktiviert). Hält Anwesenheit aktiv, solange die kombinierte Konfidenz diesen Prozentwert erreicht."
+        }
+      }
+    },
+    "error": {
+      "no_sources": "Mindestens eine Anwesenheitsquelle muss konfiguriert bleiben.",
+      "duplicate_source": "Diese Entität ist für diesen Anwesenheitssensor bereits konfiguriert.",
+      "hold_above_trigger": "Die Konfidenz-Halteschwelle darf nicht höher sein als die Auslöseschwelle.",
+      "missing_numeric_threshold": "Lege zuerst einen numerischen Schwellenwert fest, bevor ein Wert für volle Konfidenz angegeben wird.",
+      "invalid_numeric_range": "Der Wert für volle Konfidenz muss bei \"über/gleich\" größer und bei \"unter/gleich\" kleiner als der Schwellenwert sein."
+    }
+  },
+  "selector": {
+    "source_role": {
+      "options": {
+        "trigger_and_hold": "Auslösen & halten (z. B. IR / PIR-Bewegung)",
+        "hold": "Nur halten (z. B. mmWave-Radar, TV)",
+        "trigger": "Nur auslösen (z. B. Türkontakt)",
+        "confidence_only": "Nur Konfidenz (z. B. BLE-Beacon)"
+      }
+    },
+    "numeric_direction": {
+      "options": {
+        "above": "Über oder gleich Schwellenwert (z. B. RSSI, Zielanzahl)",
+        "below": "Unter oder gleich Schwellenwert (z. B. BLE-Entfernung)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "source": {
+        "name": "{name} aktiv"
+      }
+    },
+    "sensor": {
+      "confidence": {
+        "name": "Konfidenz"
+      },
+      "state": {
+        "name": "Zustand",
+        "state": {
+          "absent": "Abwesend",
+          "pending_on": "Wird bestätigt",
+          "present": "Anwesend",
+          "holding": "Nachlauf"
+        }
+      },
+      "last_seen": {
+        "name": "Zuletzt gesehen"
+      }
+    }
+  }
+}

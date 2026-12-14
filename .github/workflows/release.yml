@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify version matches manifest and package metadata
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          python3 - "$TAG_VERSION" <<'PY'
+          import json
+          import re
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          tag_version = sys.argv[1]
+          manifest_version = json.loads(
+              Path("custom_components/better_presence/manifest.json").read_text()
+          )["version"]
+          pyproject_version = tomllib.loads(
+              Path("pyproject.toml").read_text()
+          )["project"]["version"]
+          const_text = Path("custom_components/better_presence/const.py").read_text()
+          match = re.search(r'^VERSION:\s*Final\s*=\s*"([^"]+)"', const_text, re.M)
+          const_version = match.group(1) if match else None
+
+          versions = {
+              "tag": tag_version,
+              "manifest.json": manifest_version,
+              "pyproject.toml": pyproject_version,
+              "const.py": const_version,
+          }
+          if len(set(versions.values())) != 1:
+              raise SystemExit(f"Version mismatch: {versions}")
+          print(f"Verified version {tag_version}")
+          PY
+
+      - name: Create release if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            echo "Release ${GITHUB_REF_NAME} already exists; skipping creation."
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              --title "Better Presence ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi

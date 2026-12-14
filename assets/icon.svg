@@ -1,4 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0891b2"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">HB</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <path d="M14 31.5 32 16l18 15.5" fill="none" stroke="#ffffff" stroke-width="3.6"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 31v17.5a2.5 2.5 0 0 0 2.5 2.5h21a2.5 2.5 0 0 0 2.5-2.5V31"
+        fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="32" cy="42" r="3.4" fill="#ffffff"/>
+  <path d="M25.5 38.5a9 9 0 0 0 0 7" fill="none" stroke="#ffffff" stroke-width="2.6"
+        stroke-linecap="round" opacity="0.75"/>
+  <path d="M38.5 38.5a9 9 0 0 1 0 7" fill="none" stroke="#ffffff" stroke-width="2.6"
+        stroke-linecap="round" opacity="0.75"/>
 </svg>
