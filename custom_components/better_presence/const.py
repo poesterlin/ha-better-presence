@@ -7,7 +7,7 @@ from typing import Final
 
 DOMAIN: Final = "better_presence"
 NAME: Final = "Better Presence"
-VERSION: Final = "0.1.0"
+VERSION: Final = "0.1.1"
 
 # Config keys (entry level)
 CONF_NAME: Final = "name"
